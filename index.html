@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f14" />
+    <title>APEX PURSUIT</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+
+      <!-- Menu utama -->
+      <section id="menu" class="screen active">
+        <div class="menu-card">
+          <h1>APEX PURSUIT</h1>
+          <p class="subtitle">STREET RACING</p>
+          <p id="menu-level" class="level-line"></p>
+          <button id="btn-modes" class="btn primary">BALAPAN</button>
+          <button id="btn-drive" class="btn">JELAJAH BEBAS</button>
+          <button id="btn-resume" class="btn hidden">LANJUTKAN</button>
+          <button id="btn-multi" class="btn">MAIN BARENG</button>
+          <button id="btn-garage" class="btn">Garasi</button>
+          <button id="btn-settings" class="btn">SETELAN</button>
+          <p class="download-link"><a href="./download.html">INFO &amp; UNDUHAN</a></p>
+        </div>
+      </section>
+
+      <!-- Pilihan mode balapan -->
+      <section id="modes" class="screen">
+        <div class="menu-card modes-card">
+          <h2>PILIH BALAPAN</h2>
+          <div class="env-row">
+            <label>
+              KOTA / LINTASAN
+              <select id="env-select"></select>
+            </label>
+            <label>
+              WAKTU HARI
+              <select id="time-select"></select>
+            </label>
+          </div>
+          <p id="env-desc" class="env-desc"></p>
+          <div id="mode-list" class="mode-list"></div>
+          <h3 class="section-title">TARGET</h3>
+          <div id="mission-list" class="mission-list"></div>
+          <button id="btn-modes-back" class="btn">Kembali</button>
+        </div>
+      </section>
+
+      <!-- Pengaturan -->
+      <section id="settings" class="screen">
+        <div class="menu-card">
+          <h2>SETELAN</h2>
+          <label>
+            Grafis
+            <select id="set-quality">
+              <option value="low">Hemat</option>
+              <option value="medium">Normal</option>
+              <option value="high">Tinggi</option>
+              <option value="ultra">Maksimal</option>
+            </select>
+          </label>
+          <label>
+            Respons kemudi
+            <input id="set-sens" type="range" min="0.5" max="1.5" step="0.1" />
+          </label>
+          <label>
+            Nama pembalap
+            <input id="set-name" type="text" maxlength="16" autocomplete="off" />
+          </label>
+          <label>
+            Suara
+            <input id="set-volume" type="range" min="0" max="1" step="0.05" />
+          </label>
+          <label class="check">
+            <input id="set-touch" type="checkbox" />
+            Tombol layar
+          </label>
+          <button id="btn-settings-back" class="btn">Kembali</button>
+        </div>
+      </section>
+
+      <!-- Multiplayer LAN (Tahap 8) -->
+      <section id="multi" class="screen">
+        <div class="menu-card">
+          <h2>MAIN BARENG</h2>
+          <p class="env-desc">Satu jaringan Wi-Fi. Masukkan alamat room untuk bertemu di jalan.</p>
+          <label>
+            Alamat room
+            <input id="net-url" type="text" autocomplete="off" />
+          </label>
+          <label>
+            Nama pembalap
+            <input id="net-name" type="text" maxlength="16" value="Pemain" autocomplete="off" />
+          </label>
+          <label>
+            Kode room
+            <input id="net-room" type="text" maxlength="6" placeholder="AUTO" autocomplete="off" />
+          </label>
+          <div class="net-actions">
+            <button id="net-connect" class="btn primary">Hubungkan</button>
+            <button id="net-disconnect" class="btn" disabled>Putuskan</button>
+          </div>
+          <p id="net-status" class="net-status"></p>
+          <h3 class="section-title">DI DALAM ROOM</h3>
+          <div id="net-players" class="net-players"></div>
+          <button id="btn-multi-back" class="btn">Kembali</button>
+        </div>
+      </section>
+
+      <!-- Garasi -->
+      <section id="garage" class="screen garage">
+        <div class="g-top">
+          <button id="g-back" class="btn small">‹</button>
+          <div class="g-title"><h2 id="g-name">-</h2><span id="g-tag"></span></div>
+          <div id="g-money" class="g-money">$ 0</div>
+        </div>
+        <div class="g-mid">
+          <div class="g-stats">
+            <div class="g-stat"><span>TOP SPEED</span><b id="g-v-speed"></b><i><u id="g-b-speed"></u></i></div>
+            <div class="g-stat"><span>0–100 KM/J</span><b id="g-v-accel"></b><i><u id="g-b-accel"></u></i></div>
+            <div class="g-stat"><span>TENAGA</span><b id="g-v-power"></b><i><u id="g-b-power"></u></i></div>
+            <div class="g-stat"><span>KENDALI</span><b id="g-v-handling"></b><i><u id="g-b-handling"></u></i></div>
+          </div>
+          <div id="g-up" class="g-up hidden"><h3>MODIFIKASI</h3><div id="g-uplist"></div></div>
+          <div id="g-view" class="g-view">
+            <button id="g-prev" class="g-arrow" aria-label="Mobil sebelumnya">‹</button>
+            <button id="g-next" class="g-arrow" aria-label="Mobil berikutnya">›</button>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div id="g-colors" class="g-colors"></div>
+          <div class="g-actions"><span id="g-msg"></span><button id="g-upbtn" class="btn hidden">UPGRADE</button><button id="g-action" class="btn primary">PILIH</button></div>
+        </div>
+      </section>
+
+      <!-- HUD saat mengemudi -->
+      <div id="hud" class="hidden">
+        <button id="btn-pause" class="btn small" aria-label="Jeda" title="Jeda">Ⅱ</button>
+        <div id="nitro"><div id="nitro-fill"></div></div>
+        <div id="speed"><span id="speed-value">0</span><small> km/j</small></div>
+        <div id="damage"><span>KONDISI MOBIL</span><div id="damage-track"><div id="damage-fill"></div></div></div>
+
+        <!-- Informasi khusus mode: posisi, waktu, sisa jarak, dan sebagainya -->
+        <div id="mode-hud">
+          <div id="mh-1" class="mh hidden"><span id="mh-1-l"></span><b id="mh-1-v"></b></div>
+          <div id="mh-2" class="mh hidden"><span id="mh-2-l"></span><b id="mh-2-v"></b></div>
+          <div id="mh-3" class="mh hidden"><span id="mh-3-l"></span><b id="mh-3-v"></b></div>
+        </div>
+        <div id="net-count" class="hidden"></div>
+        <div id="banner" class="hidden"></div>
+        <div id="countdown" class="hidden"></div>
+      </div>
+
+      <!-- Hasil sesi (Race, Duel, Knockout, Time Trial, Police Chase) -->
+      <section id="result" class="hidden">
+        <div class="menu-card">
+          <h2 id="res-title"></h2>
+          <div id="res-body"></div>
+          <div class="res-actions">
+            <button id="res-again" class="btn primary">Main Lagi</button>
+            <button id="res-menu" class="btn">Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kontrol sentuh untuk Android / layar sentuh -->
+      <div id="touch" class="hidden">
+        <div class="touch-left">
+          <button class="tbtn" data-ctl="left" aria-label="Belok kiri">◀</button>
+          <button class="tbtn" data-ctl="right" aria-label="Belok kanan">▶</button>
+        </div>
+        <div class="touch-right">
+          <button class="tbtn tbtn-small" data-ctl="handbrake" aria-label="Rem tangan">DRIFT</button>
+          <button class="tbtn tbtn-small" data-ctl="nitro" aria-label="Nitro">N₂O</button>
+          <button class="tbtn" data-ctl="brake" aria-label="Rem">REM</button>
+          <button class="tbtn" data-ctl="gas" aria-label="Gas">GAS</button>
+        </div>
+      </div>
+
+      <div id="rotate-hint">Putar HP ke samping untuk mulai balapan</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

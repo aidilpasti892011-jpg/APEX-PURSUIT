@@ -1,0 +1,6 @@
+{
+  "appId": "com.apexpursuit.racing",
+  "appName": "APEX PURSUIT",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f14" />
+    <title>APEX PURSUIT · Unduh</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0b0f14; color: #f1f5f9; font-family: system-ui, sans-serif; }
+      main { width: min(640px, 92vw); padding: 28px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+      h1 { margin: 0 0 6px; letter-spacing: 0.08em; }
+      h2 { font-size: 18px; margin: 22px 0 8px; }
+      p, li { line-height: 1.5; opacity: 0.9; }
+      .btn { display: inline-block; margin: 6px 6px 6px 0; padding: 12px 18px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; background: #ff5a1f; color: #fff; text-decoration: none; }
+      .btn[disabled], .btn.off { background: #3b4450; color: #9aa4b2; cursor: not-allowed; }
+      .note { font-size: 14px; opacity: 0.75; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>APEX PURSUIT</h1>
+      <p class="note">Prototipe. Ada dua cara memainkannya: lewat browser, atau sebagai aplikasi Android.</p>
+
+      <h2>1. Buka di browser (PWA)</h2>
+      <p>Buka halaman utama game di Chrome, lalu pilih menu browser dan <b>Tambahkan ke layar utama</b> (Add to Home screen). Ini <b>bukan APK</b>. Ini hanya jalan pintas yang membuka game lewat browser.</p>
+      <a class="btn" href="./index.html">Buka game</a>
+
+      <h2>2. Aplikasi Android (APK)</h2>
+      <p id="apk-status">Memeriksa file APK...</p>
+      <a id="apk-btn" class="btn off" href="./downloads/apex-pursuit.apk" aria-disabled="true">Unduh APK</a>
+      <p class="note">Tombol ini aktif hanya jika file APK sudah dibangun dan diletakkan di folder <code>public/downloads/</code>. Cara membangunnya ada di BUILD-ANDROID.md. Selama file itu belum ada, tombol tetap nonaktif.</p>
+
+      <h2>Catatan</h2>
+      <ul>
+        <li>Multiplayer memerlukan server yang berjalan (<code>npm run server</code>) dan alamat yang benar.</li>
+        <li>Progres disimpan di perangkat ini saja.</li>
+      </ul>
+    </main>
+    <script>
+      (async () => {
+        const btn = document.getElementById('apk-btn');
+        const status = document.getElementById('apk-status');
+        try {
+          const res = await fetch('./downloads/apex-pursuit.apk', { method: 'HEAD' });
+          if (res.ok) {
+            btn.classList.remove('off');
+            btn.removeAttribute('aria-disabled');
+            status.textContent = 'File APK tersedia.';
+            return;
+          }
+        } catch (e) {
+          // Tidak ada file atau jaringan bermasalah; tombol tetap nonaktif
+        }
+        btn.addEventListener('click', (e) => e.preventDefault());
+        status.textContent = 'APK belum tersedia. Belum dibangun.';
+      })();
+    </script>
+  </body>
+</html>
