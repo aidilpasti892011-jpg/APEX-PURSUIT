@@ -10,11 +10,17 @@
     "server": "node server/server.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/three": "^0.170.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.10"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
   }
 }
