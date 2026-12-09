@@ -31,6 +31,11 @@ export class Gates {
     this.mats.length = 0;
   }
 
+  dispose(): void {
+    this.clear();
+    this.group.removeFromParent();
+  }
+
   private build(line: GateLine): void {
     const white = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.6 });
     const black = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 });

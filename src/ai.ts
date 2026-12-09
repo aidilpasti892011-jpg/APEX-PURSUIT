@@ -5,8 +5,8 @@ import type { DriveInput } from './input';
 /** Pusat empat lajur di jalan (meter, sumbu x). */
 export const LANES = [-5.25, -1.75, 1.75, 5.25];
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
-const PACE: Record<Difficulty, number> = { easy: 0.9, medium: 0.95, hard: 1.0 };
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
+const PACE: Record<Difficulty, number> = { easy: 0.78, medium: 0.86, hard: 0.93, expert: 0.98 };
 
 /** Input kosong: tidak menekan apa pun. */
 export const NEUTRAL: DriveInput = {

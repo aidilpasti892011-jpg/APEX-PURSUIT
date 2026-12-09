@@ -59,6 +59,7 @@ export interface SessionOptions {
   scene: THREE.Scene;
   player: Car;
   bestSeconds: number | null;
+  playerLevel: number;
   ui: SessionUi;
   /** Efek percikan. Opsional, agar uji headless tetap bisa berjalan tanpa efek. */
   effects?: Effects;
@@ -108,6 +109,7 @@ export class Session {
   private readonly ui: SessionUi;
   private readonly effects: Effects | null;
   private readonly bestSeconds: number | null;
+  private readonly playerLevel: number;
   private readonly rivals: Rival[] = [];
   private readonly gates: Gates;
   private countLeft: number;
@@ -122,6 +124,7 @@ export class Session {
 
   constructor(o: SessionOptions) {
     this.mode = o.mode;
+    this.playerLevel = Math.max(1, Math.min(10, Math.floor(o.playerLevel)));
     this.scene = o.scene;
     this.player = o.player;
     this.ui = o.ui;
@@ -216,7 +219,7 @@ export class Session {
   dispose(): void {
     for (const r of this.rivals) r.car.destroy();
     this.rivals.length = 0;
-    this.gates.clear();
+    this.gates.dispose();
     this.ui.countdown(null);
   }
 
@@ -303,9 +306,11 @@ export class Session {
     return CARS[Math.min(CARS.length - 1, Math.max(0, base + offset))];
   }
 
-  private difficultyAt(i: number): Difficulty {
-    const ladder = this.mode.ladder;
-    return ladder.length > 0 ? ladder[i % ladder.length] : 'medium';
+  private difficultyAt(_i: number): Difficulty {
+    if (this.playerLevel <= 3) return 'easy';
+    if (this.playerLevel <= 6) return 'medium';
+    if (this.playerLevel <= 9) return 'hard';
+    return 'expert';
   }
 
   // ---------- Langkah mobil lawan ----------

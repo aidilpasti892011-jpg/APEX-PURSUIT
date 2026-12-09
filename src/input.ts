@@ -15,13 +15,17 @@ const GAME_KEYS = new Set([
   'Space', 'ShiftLeft', 'ShiftRight',
 ]);
 
-/**
- * Menggabungkan input keyboard dan tombol sentuh.
- * Input hanya dibaca saat `enabled` true (mode mengemudi).
- */
-export class InputManager {
-  enabled = false;
+const NEUTRAL: DriveInput = {
+  throttle: false,
+  brake: false,
+  left: false,
+  right: false,
+  handbrake: false,
+  nitro: false,
+};
 
+export class InputManager {
+  private active = false;
   private readonly keys = new Set<string>();
   private readonly touchPointers: Record<TouchControl, Set<number>> = {
     gas: new Set(),
@@ -32,43 +36,76 @@ export class InputManager {
     nitro: new Set(),
   };
 
-  constructor(root: HTMLElement) {
+  constructor(private readonly root: HTMLElement) {
     window.addEventListener('keydown', (e) => {
-      if (!this.enabled) return;
+      if (!this.active) return;
       if (GAME_KEYS.has(e.code)) e.preventDefault();
       this.keys.add(e.code);
     });
+
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.code);
     });
-    window.addEventListener('blur', () => {
-      this.keys.clear();
-      for (const pointers of Object.values(this.touchPointers)) pointers.clear();
-      root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((el) => el.classList.remove('pressed'));
-    });
+
+    window.addEventListener('blur', () => this.clear());
 
     root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((el) => {
       const ctl = el.dataset.ctl as TouchControl;
-      const press = (e: PointerEvent): void => {
+
+      const release = (e: PointerEvent): void => {
+        this.touchPointers[ctl].delete(e.pointerId);
+        if (this.touchPointers[ctl].size === 0) {
+          el.classList.remove('pressed');
+        }
+      };
+
+      el.addEventListener('pointerdown', (e: PointerEvent) => {
+        if (!this.active) return;
         e.preventDefault();
         this.touchPointers[ctl].add(e.pointerId);
-        try { el.setPointerCapture(e.pointerId); } catch { /* Pointer mungkin sudah tidak aktif. */ }
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          // Abaikan jika pointer sudah tidak aktif.
+        }
         el.classList.add('pressed');
-      };
-      const release = (e: PointerEvent): void => {
+      });
+
+      el.addEventListener('pointerup', (e: PointerEvent) => {
         e.preventDefault();
-        this.touchPointers[ctl].delete(e.pointerId);
-        if (this.touchPointers[ctl].size === 0) el.classList.remove('pressed');
-      };
-      el.addEventListener('pointerdown', press);
-      el.addEventListener('pointerup', release);
+        release(e);
+      });
+
       el.addEventListener('pointercancel', release);
+      el.addEventListener('lostpointercapture', release);
+    });
+  }
+
+  set enabled(value: boolean) {
+    this.active = value;
+    if (!value) this.clear();
+  }
+
+  get enabled(): boolean {
+    return this.active;
+  }
+
+  private clear(): void {
+    this.keys.clear();
+    for (const pointers of Object.values(this.touchPointers)) {
+      pointers.clear();
+    }
+    this.root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((el) => {
+      el.classList.remove('pressed');
     });
   }
 
   read(): DriveInput {
+    if (!this.active) return { ...NEUTRAL };
+
     const k = this.keys;
     const t = this.touchPointers;
+
     return {
       throttle: k.has('KeyW') || k.has('ArrowUp') || t.gas.size > 0,
       brake: k.has('KeyS') || k.has('ArrowDown') || t.brake.size > 0,

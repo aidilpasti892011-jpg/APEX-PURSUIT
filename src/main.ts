@@ -237,9 +237,12 @@ function startSession(id: ModeId): void {
     return;
   }
   session?.dispose();
+  effects.clear();
+  smokeClock = 0;
   const mode = modeById(id);
   session = new Session({
     mode,
+    playerLevel: levelFor(save.xp),
     scene,
     player: car,
     bestSeconds: bestTimeOf(save, bestKey(mode)),

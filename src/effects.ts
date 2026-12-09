@@ -76,6 +76,24 @@ export class Effects {
     }
   }
 
+  clear(): void {
+    for (const p of this.puffs) {
+      p.life = 0;
+      p.mat.opacity = 0;
+      p.mesh.visible = false;
+      p.vel.set(0, 0, 0);
+    }
+
+    for (const s of this.sparks) {
+      s.life = 0;
+      s.mesh.visible = false;
+      s.vel.set(0, 0, 0);
+    }
+
+    this.next = 0;
+    this.sparkNext = 0;
+  }
+
   update(dt: number): void {
     for (const s of this.sparks) {
       if (s.life <= 0) continue;
